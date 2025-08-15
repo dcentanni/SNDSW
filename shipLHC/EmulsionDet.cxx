@@ -215,14 +215,16 @@ void EmulsionDet::ConstructGeometry()
 	InitMedium("Aluminum");
 	TGeoMedium *Al  = gGeoManager->GetMedium("Aluminum");
 
-	InitMedium("PlasticBase");
-	TGeoMedium *PBase =gGeoManager->GetMedium("PlasticBase");
+	InitMedium("PolystyreneNagoya");
+	TGeoMedium *PBase =gGeoManager->GetMedium("PolystyreneNagoya");
 
-	InitMedium("NuclearEmulsion");
-	TGeoMedium *NEmu =gGeoManager->GetMedium("NuclearEmulsion");
+	InitMedium("NagoyaEmulsion");
+	TGeoMedium *NEmu =gGeoManager->GetMedium("NagoyaEmulsion");
 	
 	TGeoMaterial *NEmuMat = NEmu->GetMaterial(); //I need the materials to build the mixture
 	TGeoMaterial *PBaseMat = PBase->GetMaterial();
+	cout << "EmuIntLen " << NEmuMat->GetIntLen() << endl;
+	cout << "PBaseIntLen " << PBaseMat->GetIntLen() << endl;
 
 	TGeoMixture * emufilmmixture = new TGeoMixture("EmulsionFilmMixture", 2.00); // two nuclear emulsions separated by the plastic base
 	Double_t frac_emu = NEmuMat->GetDensity() * 2 * EmulsionThickness /(NEmuMat->GetDensity() * 2 * EmulsionThickness + PBaseMat->GetDensity() * PlasticBaseThickness);
@@ -231,6 +233,8 @@ void EmulsionDet::ConstructGeometry()
 	emufilmmixture->AddElement(PBaseMat,1. - frac_emu);
 
 	TGeoMedium *Emufilm = new TGeoMedium("EmulsionFilm",100,emufilmmixture);
+	TGeoMaterial *EmuFilmMat = Emufilm->GetMaterial();
+	cout << "EmuFilmIntLen " << EmuFilmMat->GetIntLen() << endl;
 
 	InitMedium("tungstensifon");
 	TGeoMedium *tungsten = gGeoManager->GetMedium("tungstensifon");
