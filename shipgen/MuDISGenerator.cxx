@@ -236,6 +236,11 @@ Bool_t MuDISGenerator::ReadEvent(FairPrimaryGenerator* cpg)
     Double_t y = mu->Vy();
     Double_t z = mu->Vz();
     Double_t w = mu->GetWeight();
+    // if muon is cloned, smear the initial position
+    if (fn%10!=0){
+    	x = gRandom->Uniform(x-5, x+5);
+	y = gRandom->Uniform(y-5, y+5);
+    }
 // calculate start/end positions along this muon, and amout of material in between
     Double_t txmu=mu->Px()/mu->Pz();
     Double_t tymu=mu->Py()/mu->Pz();

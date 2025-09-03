@@ -47,9 +47,9 @@ parser.add_argument('--zMax', type=float, help="max distance to apply energy cut
 parser.add_argument("--Nuage",     dest="nuage",  help="Use Nuage, neutrino generator of OPERA", required=False, action="store_true")
 
 parser.add_argument("--MuDIS",  dest="mudis",  help="Use muon deep inelastic scattering generator", required=False, action="store_true")
-parser.add_argument("--xRange", dest="mudis_x_range", nargs=2, help="Lower and upper x limit of DIS interaction", required=False, default=[-999,999], type=float)
-parser.add_argument("--yRange", dest="mudis_y_range", nargs=2, help="Lower and upper y limit of DIS interaction", required=False, default=[-999,999], type=float)
-parser.add_argument('--zRange', dest="mudis_z_range", nargs=2, help='Lower and upper z limit of DIS interaction', required=False, default=[(-3.7-2.0)*u.m , -0.3*u.m], type=float)
+parser.add_argument("--xRange", dest="mudis_x_range", nargs=2, help="Lower and upper x limit of DIS interaction (in m)", required=False, default=[-999,999], type=float)
+parser.add_argument("--yRange", dest="mudis_y_range", nargs=2, help="Lower and upper y limit of DIS interaction (in m)", required=False, default=[-999,999], type=float)
+parser.add_argument('--zRange', dest="mudis_z_range", nargs=2, help='Lower and upper z limit of DIS interaction (in m)', required=False, default=[(-3.7-2.0) , -0.3], type=float)
 
 parser.add_argument("-n", "--nEvents",dest="nEvents",  help="Number of events to generate", required=False,  default=100, type=int)
 parser.add_argument("-i", "--firstEvent",dest="firstEvent",  help="First event of input file to use", required=False,  default=0, type=int)
@@ -137,6 +137,12 @@ if not os.path.exists(options.outputDir):
   os.makedirs(options.outputDir)
 if options.boostFactor>1:
    tag+='_boost'+str(options.boostFactor)
+#outFile = "%s/sndLHC.%s.root" % (options.outputDir, tag)
+
+if simEngine == "muonDIS":
+    inSplitted = options.inputFile.split('/')
+    fname = inSplitted[len(inSplitted)-1].split('.')
+    tag = simEngine+"-"+mcEngine+"-"+fname[0]
 outFile = "%s/sndLHC.%s.root" % (options.outputDir, tag)
 
 # rm older files !!! 
@@ -205,12 +211,15 @@ if simEngine == "muonDIS":
    # defaults for SND are z = [(-3.7-2.0)*u.m , -0.3*u.m] as the tunnel wall -30cm in front of SND
    # Note that the accessible x-y range, before x-y range selection is made,
    # will always be restricted by the size of the scoring plane and the primary muon angles!
-   DISgen.SetPositions(options.mudis_z_range[0], options.mudis_z_range[1],
-                       options.mudis_x_range[0], options.mudis_x_range[1],
-                       options.mudis_y_range[0], options.mudis_y_range[1])
+   DISgen.SetPositions(options.mudis_z_range[0]*u.m, options.mudis_z_range[1]*u.m,
+                       options.mudis_x_range[0]*u.m, options.mudis_x_range[1]*u.m,
+                       options.mudis_y_range[0]*u.m, options.mudis_y_range[1]*u.m)
    DISgen.Init(inputFile,options.firstEvent) 
    primGen.AddGenerator(DISgen)
    options.nEvents = min(options.nEvents,DISgen.GetNevents())
+   lastEvts = DISgen.GetNevents()-options.firstEvent
+   if options.nEvents >= lastEvts:
+       options.nEvents = lastEvts
    inactivateMuonProcesses = True # avoid unwanted hadronic events of "incoming" muon flying backward
    print('MuDIS position info input:\nx_range =', options.mudis_x_range,
                                    '; y_range =', options.mudis_y_range,
