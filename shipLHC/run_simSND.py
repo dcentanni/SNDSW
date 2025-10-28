@@ -213,7 +213,8 @@ if simEngine == "PG":
         f' and {options.nZSlices} z slices in steps of {options.zSliceStep}[cm].')
   if not options.debug:
     ROOT.FairLogger.GetLogger().SetLogScreenLevel("WARNING") # otherwise stupid printout for each event
-# -----muon DIS Background------------------------
+  run.SetPythiaDecayer('DecayConfigPy8.C')
+  # -----muon DIS Background------------------------
 if simEngine == "muonDIS":
    ut.checkFileExists(inputFile)
    primGen.SetTarget(0., 0.) 
@@ -224,6 +225,7 @@ if simEngine == "muonDIS":
    primGen.AddGenerator(DISgen)
    options.nEvents = min(options.nEvents,DISgen.GetNevents())
    inactivateMuonProcesses = True # avoid unwanted hadronic events of "incoming" muon flying backward
+   run.SetPythiaDecayer('DecayConfigPy8.C')
    print('MuDIS position info input=',mu_start, mu_end)
    print('Generate ',options.nEvents,' with DIS input', ' first event',options.firstEvent)
 
@@ -272,6 +274,7 @@ if simEngine == "Ntuple":
    Ntuplegen.Init(inputFile,options.firstEvent)
    primGen.AddGenerator(Ntuplegen)
    options.nEvents = min(options.nEvents,Ntuplegen.GetNevents())
+   run.SetPythiaDecayer('DecayConfigPy8.C')
 
 if simEngine == "MuonBack":
 # reading muon tracks from FLUKA
