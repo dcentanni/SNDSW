@@ -301,8 +301,10 @@ void EmulsionDet::ConstructGeometry()
 
 	for(int l = 0; l < fNWall; l++)
 	  {
-		volTarget->AddNode(volWallborder,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.)); //the survey points refer to the down-left corner
+		if (l == 1) {
+		//volTarget->AddNode(volWallborder,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.)); //the survey points refer to the down-left corner
 		volTarget->AddNode(volWall,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.+WallZBorder_offset)); //the survey points refer to the down-left corner
+		}
 		d_cl_z += BrickZ + TTrackerZ;
 	  }
 
@@ -311,7 +313,8 @@ void EmulsionDet::ConstructGeometry()
        
         for(int k= 0; k< fNRow; k++)
 	  {
-	  volWall->AddNode(volRow,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
+		if (k == 0) {
+	  volWall->AddNode(volRow,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));}
         
 	  // 2mm is the distance for the structure that holds the brick
 	  d_cl_y += BrickY;
@@ -321,7 +324,8 @@ void EmulsionDet::ConstructGeometry()
 	Double_t d_cl_x = -WallXDim/2;
 	for(int j= 0; j < fNCol; j++)
 	  {
-	    volRow->AddNode(volBrick,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
+			if (j == 1){
+	    volRow->AddNode(volBrick,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));}
 	    d_cl_x += BrickX;
 	  }
 }

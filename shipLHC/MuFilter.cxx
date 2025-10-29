@@ -271,7 +271,7 @@ void MuFilter::ConstructGeometry()
 	}
 	
 		//adding to detector volume
-	top->AddNode(volVeto, 1,new TGeoTranslation(fVetoShiftX,fVetoShiftY,fVetoShiftZ)) ;
+	//top->AddNode(volVeto, 1,new TGeoTranslation(fVetoShiftX,fVetoShiftY,fVetoShiftZ)) ;
 
 	//*****************************************UPSTREAM SECTION*********************************//
 
@@ -317,7 +317,7 @@ void MuFilter::ConstructGeometry()
 	TGeoVolume *subUSBox = new TGeoVolume("subUSBox", subUSBoxShape, Al);     
 	subUSBox->SetLineColor(kGray+1);
 
-	top->AddNode(volMuFilter,1,new TGeoTranslation(fShiftX,fShiftY,fShiftZ ));
+	//top->AddNode(volMuFilter,1,new TGeoTranslation(fShiftX,fShiftY,fShiftZ ));
 
 	Double_t dy = 0;
 	Double_t dz = 0;
