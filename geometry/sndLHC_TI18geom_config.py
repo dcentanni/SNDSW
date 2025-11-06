@@ -19,7 +19,7 @@ with ConfigRegistry.register_config("basic") as c:
         c.EmulsionDet.PassiveOption = nuTargetPassive #0 makes emulsion volumes active, 1 makes all emulsion volumes passive
         c.EmulsionDet.row = 2
         c.EmulsionDet.col = 2
-        c.EmulsionDet.wall= 5
+        c.EmulsionDet.wall= 2
         c.EmulsionDet.target = 1  #number of neutrino target volumes
         c.EmulsionDet.n_plates = 59
         c.EmulsionDet.EmTh = 0.0070 * u.cm
@@ -71,7 +71,7 @@ with ConfigRegistry.register_config("basic") as c:
         c.Scifi.zdim = c.EmulsionDet.TTz
         c.Scifi.DZ = c.EmulsionDet.BrZ
         c.Scifi.nmats = 3
-        c.Scifi.nscifi   = 5
+        c.Scifi.nscifi   = 2
 
         #SiPM parameters
         c.Scifi.channel_width     = 0.25 *u.mm
@@ -243,11 +243,11 @@ with ConfigRegistry.register_config("basic") as c:
         c.MuFilter.UpstreamDetZ = 2.6*u.cm
         c.MuFilter.UpstreamnSiPMs = 8
         c.MuFilter.UpstreamnSides = 2
-        c.MuFilter.NUpstreamPlanes = 5
+        c.MuFilter.NUpstreamPlanes = 0
         c.MuFilter.DownstreamDetZ = 3.9*u.cm
         c.MuFilter.DownstreamnSiPMs = 1
         c.MuFilter.DownstreamnSides = 2   # only for horizontal, vertical only one side
-        c.MuFilter.NDownstreamPlanes = 4
+        c.MuFilter.NDownstreamPlanes = 0
         #upstream bars configuration
         c.MuFilter.NUpstreamBars = 10
         c.MuFilter.UpstreamBarX,c.MuFilter.UpstreamBarY,c.MuFilter.UpstreamBarZ = 82.525*u.cm, 6.0*u.cm, 1.0*u.cm
