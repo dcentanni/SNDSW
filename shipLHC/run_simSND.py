@@ -260,7 +260,10 @@ if simEngine == "Ntuple":
    primGen.AddGenerator(Ntuplegen)
    options.nEvents = min(options.nEvents,Ntuplegen.GetNevents())
    run.SetPythiaDecayer('DecayConfigPy8.C')
-
+   lastEvts = Ntuplegen.GetNevents()-options.firstEvent
+   if options.nEvents >= lastEvts:
+       options.nEvents = lastEvts
+   
 if simEngine == "MuonBack":
 # reading muon tracks from FLUKA
  fileType = ut.checkFileExists(inputFile)
