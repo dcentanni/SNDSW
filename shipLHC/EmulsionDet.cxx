@@ -192,6 +192,8 @@ void EmulsionDet::ConstructGeometry()
 	TTrackerZ = conf_floats["EmulsionDet/TTz"];
 	ShiftX = conf_floats["EmulsionDet/ShiftX"];
 	ShiftY = conf_floats["EmulsionDet/ShiftY"];
+	Int_t wall_sens = 1, row_sens = 0, col_sens = 1; // 1 0 1 is Brick 1 in Wall2
+
 	
 	int NTungstenPlatesTB24 = conf_ints["EmulsionDet/n_tungsten_plates_tb24"];
 	bool testbeam_2024_setup = false;
@@ -272,16 +274,21 @@ void EmulsionDet::ConstructGeometry()
         volWallborder->SetLineColor(kGray);
 
         TGeoVolume *volWall = new TGeoVolume("Wall",Wallint,air);
+        TGeoVolume *volWallP = new TGeoVolume("WallP",Wallint,air);
         TGeoVolume *volWall_2 = new TGeoVolume("Wall_2",Wallint,air);
 	
 	//Rows
 	TGeoBBox *Row = new TGeoBBox("row",WallXDim/2, BrickY/2, BrickZ/2);
+	TGeoVolume *volRowP = new TGeoVolume("RowP",Row,air);
 	TGeoVolume *volRow = new TGeoVolume("Row",Row,air);
 	TGeoBBox *Row_W2 = new TGeoBBox("row_W2",WallXDim/2, BrickY/2, BrickZ/2);// testbeam 2024
 	TGeoVolume *volRow_W2 = new TGeoVolume("Row_W2",Row_W2,air);
 
 	//Bricks
 	TGeoBBox *Brick = new TGeoBBox("brick", BrickX/2, BrickY/2, BrickZ/2);
+	TGeoVolume *volBrickP = new TGeoVolume("BrickP",Brick,air);
+	volBrickP->SetLineColor(kCyan);
+	volBrickP->SetTransparency(1);
 	TGeoVolume *volBrick = new TGeoVolume("Brick",Brick,air);
 	volBrick->SetLineColor(kCyan);
 	volBrick->SetTransparency(1);
@@ -333,11 +340,16 @@ void EmulsionDet::ConstructGeometry()
 	}
 
 	TGeoBBox *EmulsionFilm = new TGeoBBox("EmulsionFilm", EmulsionX/2, EmulsionY/2, EmPlateWidth/2);
+	TGeoVolume *volEmulsionFilmP = new TGeoVolume("EmulsionP",EmulsionFilm,Emufilm); //TOP
 	TGeoVolume *volEmulsionFilm = new TGeoVolume("Emulsion",EmulsionFilm,Emufilm); //TOP
 	volEmulsionFilm->SetLineColor(kBlue);
 	LOG(INFO) << "EmulsionDet : Passive option (0: all active, 1: all passive) set to " << fPassiveOption ;
 	if (fPassiveOption == 0) AddSensitiveVolume(volEmulsionFilm);
 	if (!testbeam_2024_setup){ // TI18
+	  for(Int_t n=0; n<NPlates+1; n++)
+	  {
+		volBrickP->AddNode(volEmulsionFilmP, n, new TGeoTranslation(0,0,-BrickZ/2+ EmPlateWidth/2 + n*AllPlateWidth));
+	  }
 	  for(Int_t n=0; n<NPlates+1; n++)
 	  {
 		volBrick->AddNode(volEmulsionFilm, n, new TGeoTranslation(0,0,-BrickZ/2+ EmPlateWidth/2 + n*AllPlateWidth));
@@ -363,7 +375,8 @@ void EmulsionDet::ConstructGeometry()
 	if (!testbeam_2024_setup){
 	  for(int l = 0; l < fNWall; l++) {
 		volTarget->AddNode(volWallborder,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.)); //the survey points refer to the down-left corner
-		volTarget->AddNode(volWall,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.+WallZBorder_offset)); //the survey points refer to the down-left corner
+		if (l==wall_sens) volTarget->AddNode(volWall,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.+WallZBorder_offset)); //the survey points refer to the down-left corner
+		else volTarget->AddNode(volWallP,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.+WallZBorder_offset));
 		d_cl_z += BrickZ + TTrackerZ;
 	  }
 	}
@@ -380,8 +393,10 @@ void EmulsionDet::ConstructGeometry()
 	Double_t d_cl_y = -WallYDim/2;
 	
 	for(int k= 0; k< fNRow; k++)
-	  {
-	  volWall->AddNode(volRow,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
+	  {	
+		volWallP->AddNode(volRowP,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
+		if (k==row_sens) volWall->AddNode(volRow,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
+		else volWall->AddNode(volRowP,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
 	  if (testbeam_2024_setup){ // testbeam 2024 
 	    volWall_2->AddNode(volRow_W2,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
 	  }
@@ -394,10 +409,16 @@ void EmulsionDet::ConstructGeometry()
 	Double_t d_cl_x = -WallXDim/2;
 	for(int j= 0; j < fNCol; j++)
 	  {
-	    volRow->AddNode(volBrick,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
+			volRowP->AddNode(volBrickP,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
+	    if (j==col_sens) volRow->AddNode(volBrick,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
+			else volRow->AddNode(volBrickP,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
 	    if (testbeam_2024_setup){ // testbeam 2024 
 	      volRow_W2->AddNode(volBrick_W2,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
 	    }
+	    d_cl_x += BrickX;
+	  }
+		for(int j= 0; j < fNCol; j++)
+	  {
 	    d_cl_x += BrickX;
 	  }
 }
@@ -449,7 +470,6 @@ Bool_t  EmulsionDet::ProcessHits(FairVolume* vol)
 	  {	 
 	    gMC->CurrentVolOffID(i, motherV[i]);         
 	    const char *mumname = gMC->CurrentVolOffName(i);                 
-	    
 	    if(strcmp(mumname, "Brick") == 0) NColumn = (1-motherV[i]); //0 or 1 (0 higher x, 1 lower x, x are negative, so higher x are closer to the beam)
 	    if(strcmp(mumname, "Row") == 0) NRow = motherV[i]; // 0 or 1 (0 lower y, 1 higher y)
 	    if(strcmp(mumname, "Wall") == 0) NWall = motherV[i]; //0,1,2,3 (increasing along the beam verse)
@@ -458,6 +478,7 @@ Bool_t  EmulsionDet::ProcessHits(FairVolume* vol)
 
         detID = (NWall+1)*1E4+(NRow*2+NColumn+1)*1E3+(NPlate+1);
         fVolumeID = detID;
+				
 	//found number of row, column and wall
         //if (NColumn > 2 || NRow > 2 || NWall > 5) cout<<"Debug test for detID "<<detID<<" is "<<NColumn<<" "<<NRow<<" "<<NWall<<" "<<NPlate<<endl;
         TParticle* p=gMC->GetStack()->GetCurrentTrack();
