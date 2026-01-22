@@ -272,7 +272,7 @@ void AdvMuFilter::ConstructGeometry()
         new TGeoBBox("SensorShape", advsnd::sensor_width / 2, advsnd::sensor_length / 2, advsnd::sensor_thickness / 2);
     TGeoVolume *SensorVolume = new TGeoVolume("HCAL_SensorVolume", SensorShape, silicon);
     SensorVolume->SetLineColor(kAzure + 3);
-    AddSensitiveVolume(SensorVolume);
+    //AddSensitiveVolume(SensorVolume);
 
     // Useful dimensions when placing detector elements
     float Zshift = fMuonSysPlaneZ + fCoilZ + fCurvRadius;
@@ -280,11 +280,11 @@ void AdvMuFilter::ConstructGeometry()
     float layer_DY = (4 * advsnd::module_length - 3 * advsnd::hcal::modules_rows_overlap) / 2;
     float Fe_and_layer_z = fFeZ + 2 * fMuonSysPlaneZ;
 
-    for (auto &&layer : TSeq(fNlayers)) {
+    //for (auto &&layer : TSeq(fNlayers)) {
         // if (i == fNlayers - 1)
         //     continue;
 
-        TGeoVolumeAssembly *ActiveLayer = new TGeoVolumeAssembly("HCAL_Layer");
+        /* TGeoVolumeAssembly *ActiveLayer = new TGeoVolumeAssembly("HCAL_Layer");
         int plane = (layer < advsnd::hcal::n_XY_layers) ? layer % advsnd::hcal::planes : 1;
         // Each plane consists of row x columns = 4x2 modules
         int i = 0;
@@ -328,12 +328,27 @@ void AdvMuFilter::ConstructGeometry()
         // Allow staggering of XY layers
         float stagger_dist = (layer < advsnd::hcal::n_XY_layers)
                                  ? pow(-1, (layer % 2) + 1) * (2 * floor((layer % 4) / 2.) + 1) * stagger_step
-                                 : 0;
+                                : 0; */
+    TGeoBBox *Sensplane = new TGeoBBox("Sensplane", fMuonSysPlaneX / 2., fMuonSysPlaneY / 2., fMuonSysPlaneZ);
+    TGeoBBox *Sensplane_single = new TGeoBBox("Sensplane_single", fMuonSysPlaneX / 2., fMuonSysPlaneY / 2., fMuonSysPlaneZ/2.);
+
+    TGeoVolume *SensplaneVolume = new TGeoVolume("SensplaneVolume", Sensplane, silicon);
+    SensplaneVolume->SetLineColor(kAzure + 3);
+    AddSensitiveVolume(SensplaneVolume);
+    TGeoVolume *SensplaneVolume_single = new TGeoVolume("SensplaneVolume_single", Sensplane_single, silicon);
+    SensplaneVolume_single->SetLineColor(kAzure + 3);
+    AddSensitiveVolume(SensplaneVolume_single);
+    volAdvMuFilter->AddNode(SensplaneVolume_single, 0, new TGeoTranslation(0, 0, fMuonSysPlaneZ/2 + fCoilZ + fCurvRadius));
+    for (int layer = 1; layer < fNlayers+1; layer++) {
         volAdvMuFilter->AddNode(
-            volFeSlab, layer, new TGeoTranslation(0, 0, Zshift + fFeZ / 2 + layer * Fe_and_layer_z));
+            volFeSlab, layer, new TGeoTranslation(0, 0, Zshift + fFeZ / 2 + (layer-1) * Fe_and_layer_z));
         volAdvMuFilter->AddNode(
-            volMagnetizedFe, layer, new TGeoTranslation(0, 0, Zshift + fFeZ / 2 + layer * Fe_and_layer_z));
-        if (plane == 0) {
+            volMagnetizedFe, layer, new TGeoTranslation(0, 0, Zshift + fFeZ / 2 + (layer-1) * Fe_and_layer_z));
+        //if (layer < fNlayers) volAdvMuFilter->AddNode(SensplaneVolume, layer, new TGeoTranslation(0, 0, Zshift + fFeZ / 2. + 2*fMuonSysPlaneZ + layer * Fe_and_layer_z));
+        if (layer < fNlayers) volAdvMuFilter->AddNode(SensplaneVolume, layer, new TGeoTranslation(0, 0, Zshift - fMuonSysPlaneZ+ layer * Fe_and_layer_z));
+        //else volAdvMuFilter->AddNode(SensplaneVolume_single, layer, new TGeoTranslation(0, 0, Zshift + fFeZ / 2. + fMuonSysPlaneZ+ fMuonSysPlaneZ/2. + layer * Fe_and_layer_z));
+        else volAdvMuFilter->AddNode(SensplaneVolume_single, layer, new TGeoTranslation(0, 0, Zshift + fMuonSysPlaneZ/2. - fMuonSysPlaneZ - fMuonSysPlaneZ + layer * Fe_and_layer_z));
+        /* if (plane == 0) {
             // Y-plane (horizontal strips along y axis)
             volAdvMuFilter->AddNode(
                 ActiveLayer,
@@ -345,8 +360,8 @@ void AdvMuFilter::ConstructGeometry()
                 ActiveLayer,
                 layer,
                 new TGeoCombiTrans(TGeoTranslation(layer_DY, stagger_dist, Zshift + fFeZ + layer * Fe_and_layer_z),
-                                   TGeoRotation("y_rot", 0, 0, 90)));
-        }
+                                   TGeoRotation("y_rot", 0, 0, 90))); */
+        //}
     }   // layers
 }
 Bool_t AdvMuFilter::ProcessHits(FairVolume *vol)

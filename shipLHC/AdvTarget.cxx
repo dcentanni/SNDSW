@@ -171,7 +171,7 @@ void AdvTarget::ConstructGeometry()
     // Passive part - support with a hole to host the sensors.
     // The support is on 4 legs, which wont be modelled for now. Instead the support_thickness is doubled (2x0.5mm) to
     // approximate.
-    TGeoBBox *SupportPlate = new TGeoBBox(
+    /* TGeoBBox *SupportPlate = new TGeoBBox(
         "SupportPlate", advsnd::module_width / 2, advsnd::module_length / 2, advsnd::support_thickness / 2);
     float support_hole_x_half_dim = (2 * advsnd::sensor_width + advsnd::sensor_gap) / 2.;
     TGeoBBox *SupportHole = new TGeoBBox(
@@ -190,7 +190,7 @@ void AdvTarget::ConstructGeometry()
         new TGeoBBox("SensorShape", advsnd::sensor_width / 2, advsnd::sensor_length / 2, advsnd::sensor_thickness / 2);
     TGeoVolume *SensorVolume = new TGeoVolume("Target_SensorVolume", SensorShape, silicon);
     SensorVolume->SetLineColor(kAzure + 3);
-    AddSensitiveVolume(SensorVolume);
+    AddSensitiveVolume(SensorVolume); */
 
     // In detector construction, a station consists of a target(W) plate with modules mounted on the two sides.
     // These modules measure different coordinates e.g. X modules & W & Y modules = station.
@@ -200,11 +200,14 @@ void AdvTarget::ConstructGeometry()
     //           station1         +         station 2            +         station 2           +  ...
     // X modules & W & Y modules  +  Y modules & W & X modules   +  X modules & W & Y modules  +  ...
     // For correct detector IDs, the geometry has to be built back to front, from the bottom up
-    for (auto &&layer : TSeq(fNlayers)) {
+    
+    
+    //for (auto &&layer : TSeq(fNlayers)) {    
+        /*
         // A tracking layer consists of a X OR a Y plane.
         // X plane(vertical strips) is plane 1 and Y plane(horizontal strips) is plane 0.
         // This is done to match the SND-LHC convention, where  plane 1 is vertical
-        int plane = layer % advsnd::target::planes;
+        /* int plane = layer % advsnd::target::planes;
         TGeoVolumeAssembly *ActiveLayer = new TGeoVolumeAssembly("Target_Layer");
         // Each layer consists of row x columns = 4x2 modules
         int i = 0;
@@ -214,64 +217,79 @@ void AdvTarget::ConstructGeometry()
                 TGeoVolumeAssembly *SensorModule = new TGeoVolumeAssembly("SensorModule");
                 SensorModule->AddNode(
                     SupportVolume, 1, new TGeoTranslation(0, 0, fTTZ - advsnd::support_thickness / 2));
-                for (auto &&sensor : TSeq(advsnd::sensors)) {
-                    int32_t sensor_id =
+                    for (auto &&sensor : TSeq(advsnd::sensors)) {
+                        int32_t sensor_id =
                         (layer << 17) + (plane << 16) + (row << 13) + (column << 11) + (sensor << 10) + 999;
-                    SensorModule->AddNode(
-                        SensorVolume,
-                        sensor_id,
-                        new TGeoTranslation(-advsnd::module_width / 2 + advsnd::hcal::module_dead_space_side_small
-                                                + advsnd::sensor_width / 2
-                                                + sensor * (advsnd::sensor_width + advsnd::sensor_gap),
-                                            -advsnd::module_length / 2 + advsnd::hcal::module_dead_space_bottom
-                                                + advsnd::sensor_length / 2,
-                                            fTTZ - advsnd::support_thickness - advsnd::sensor_thickness / 2));
-                }
-                // SensorModules one next to the other form the two columns and a little empty space(modules_column_gap)
-                // is left in between. When building rows, the overlap btw the upper 4 modules(top tandem) is denoted
-                // modules_rows_overlap. The same overlap is applied to the lower 4 modules on the bottom. Note the
-                // overlap btw the top tandem and the bottom tandem is different: tandem_modules_rows_overlap.
-                ActiveLayer->AddNode(
-                    SensorModule,
-                    ++i,
-                    new TGeoCombiTrans(
-                        // Offset modules as needed by row and column
-                        TGeoTranslation(
-                            (column % 2 ? -1 : 1) * (advsnd::module_width / 2 + advsnd::target::modules_column_gap / 2),
-                            (row + 1) * advsnd::module_length / 2
-                                + +floor((row + 1) / 2)
-                                      * (advsnd::module_length / 2 - advsnd::target::modules_rows_overlap)
-                                + floor(row / 2)
-                                      * (advsnd::module_length / 2 - advsnd::target::tandem_modules_rows_overlap),
-                            fTTZ),   // modules facing one another are offset by the module_thickness, leaving some
-                                     // clearance(air) for electronics
-                        // Rotate every module of the second column by 180 on z axis and
-                        // rotate every other row by 180 deg on y axis to arrive at back-to-front layout
-                        TGeoRotation(TString::Format("rot%d", i), 0, row % 2 * 180, column * 180)));
-            }   // columns
-        }   // rows
+                        SensorModule->AddNode(
+                            SensorVolume,
+                            sensor_id,
+                            new TGeoTranslation(-advsnd::module_width / 2 + advsnd::hcal::module_dead_space_side_small
+                            + advsnd::sensor_width / 2
+                            + sensor * (advsnd::sensor_width + advsnd::sensor_gap),
+                            -advsnd::module_length / 2 + advsnd::hcal::module_dead_space_bottom
+                            + advsnd::sensor_length / 2,
+                            fTTZ - advsnd::support_thickness - advsnd::sensor_thickness / 2));
+                            }
+                            // SensorModules one next to the other form the two columns and a little empty space(modules_column_gap)
+                            // is left in between. When building rows, the overlap btw the upper 4 modules(top tandem) is denoted
+                            // modules_rows_overlap. The same overlap is applied to the lower 4 modules on the bottom. Note the
+                            // overlap btw the top tandem and the bottom tandem is different: tandem_modules_rows_overlap.
+                            ActiveLayer->AddNode(
+                                SensorModule,
+                                ++i,
+                                new TGeoCombiTrans(
+                                    // Offset modules as needed by row and column
+                                    TGeoTranslation(
+                                        (column % 2 ? -1 : 1) * (advsnd::module_width / 2 + advsnd::target::modules_column_gap / 2),
+                                        (row + 1) * advsnd::module_length / 2
+                                        + +floor((row + 1) / 2)
+                                        * (advsnd::module_length / 2 - advsnd::target::modules_rows_overlap)
+                                        + floor(row / 2)
+                                        * (advsnd::module_length / 2 - advsnd::target::tandem_modules_rows_overlap),
+                                        fTTZ),   // modules facing one another are offset by the module_thickness, leaving some
+                                        // clearance(air) for electronics
+                                        // Rotate every module of the second column by 180 on z axis and
+                                        // rotate every other row by 180 deg on y axis to arrive at back-to-front layout
+                                        TGeoRotation(TString::Format("rot%d", i), 0, row % 2 * 180, column * 180)));
+                                        }   // columns
+                                        }   // rows
+                                        */
+                                       // Alternate target plates followed by a detecting layer.
+                                       // Offsets in Y are adjusted so that the center of the whole detector is positioned at 0
+                        /* if (plane == 0) {
+                            // Y-plane (horizontal strips along y axis)
+                            volAdvTarget->AddNode(ActiveLayer,
+                            layer,
+                            new TGeoTranslation(0,
+                                -fPlateY / 2 + advsnd::target::offset / 2,
+                                fPlateZ + layer * (fPlateZ + 2 * fTTZ)));
+                        } else if (plane == 1) {
+                                // X-plane (vertical strips along x axis)
+                                volAdvTarget->AddNode(
+                                    ActiveLayer,
+                                    layer,
+                                    new TGeoCombiTrans(TGeoTranslation(2 * advsnd::module_length - advsnd::target::offset,
+                                        -fPlateY / 2 + advsnd::target::offset / 2 + 2 * advsnd::module_length
+                                        - advsnd::target::offset,
+                                        fPlateZ + layer * (fPlateZ + 2 * fTTZ)),
+                                        TGeoRotation("y_rot", 0, 0, 90)));
+                        } */
+    // For ease of use, generate a simple sensitive volume between the tungsten plates (Jan 2026 D.Centanni)
+    TGeoBBox *Sensplane = new TGeoBBox("Sensplane", fPlateX / 2., fPlateY / 2., fTTZ);
+    TGeoBBox *Sensplane_single = new TGeoBBox("Sensplane_single", fPlateX / 2., fPlateY / 2., fTTZ/2.);
 
-        // Alternate target plates followed by a detecting layer.
-        // Offsets in Y are adjusted so that the center of the whole detector is positioned at 0
-        volAdvTarget->AddNode(volWall, layer, new TGeoTranslation(0, 0, fPlateZ / 2 + layer * (fPlateZ + 2 * fTTZ)));
-        if (plane == 0) {
-            // Y-plane (horizontal strips along y axis)
-            volAdvTarget->AddNode(ActiveLayer,
-                                  layer,
-                                  new TGeoTranslation(0,
-                                                      -fPlateY / 2 + advsnd::target::offset / 2,
-                                                      fPlateZ + layer * (fPlateZ + 2 * fTTZ)));
-        } else if (plane == 1) {
-            // X-plane (vertical strips along x axis)
-            volAdvTarget->AddNode(
-                ActiveLayer,
-                layer,
-                new TGeoCombiTrans(TGeoTranslation(2 * advsnd::module_length - advsnd::target::offset,
-                                                   -fPlateY / 2 + advsnd::target::offset / 2 + 2 * advsnd::module_length
-                                                       - advsnd::target::offset,
-                                                   fPlateZ + layer * (fPlateZ + 2 * fTTZ)),
-                                   TGeoRotation("y_rot", 0, 0, 90)));
-        }
+    TGeoVolume *SensplaneVolume = new TGeoVolume("SensplaneVolume", Sensplane, silicon);
+    SensplaneVolume->SetLineColor(kAzure + 3);
+    AddSensitiveVolume(SensplaneVolume);
+    TGeoVolume *SensplaneVolume_single = new TGeoVolume("SensplaneVolume_single", Sensplane_single, silicon);
+    SensplaneVolume_single->SetLineColor(kAzure + 3);
+    AddSensitiveVolume(SensplaneVolume_single);
+    for (int layer = 0; layer < fNlayers; layer++) {
+        Double_t station_length = 2*fTTZ+fPlateZ;
+        volAdvTarget->AddNode(volWall, layer, new TGeoTranslation(0, 0, fPlateZ / 2.+ layer * station_length));
+        if (layer < fNlayers - 1) volAdvTarget->AddNode(SensplaneVolume, layer, new TGeoTranslation(0, 0, fPlateZ / 2. + 2*fTTZ + layer * station_length));
+        else volAdvTarget->AddNode(SensplaneVolume_single, layer, new TGeoTranslation(0, 0, fPlateZ / 2. + fTTZ+ fTTZ/2. + layer * station_length));
+        
     }   // layers
 }
 
