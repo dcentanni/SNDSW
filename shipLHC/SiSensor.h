@@ -39,8 +39,8 @@ namespace hcal {
 const int rows = 4;
 const int columns = 2;
 const int planes = 2;
-const int n_XY_layers = 28;
-const int n_X_layers = 6;
+const int n_XY_layers = 27;
+const int n_X_layers = 5;
 const double module_dead_space_side_small = 6.45 * ShipUnit::mm;
 const double module_dead_space_side_large = 46.95 * ShipUnit::mm;
 const double module_dead_space_top = 13.15 * ShipUnit::mm;

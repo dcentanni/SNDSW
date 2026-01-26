@@ -697,7 +697,7 @@ with ConfigRegistry.register_config("basic") as c:
     c.AdvMuFilter.MuonSysPlaneX = 60 * u.cm
     c.AdvMuFilter.MuonSysPlaneY = c.AdvMuFilter.MuonSysPlaneX
     c.AdvMuFilter.MuonSysPlaneZ = (
-        4 * u.mm
+        6 * u.mm
     )  # due to module overlaps, the thickness of a layer is actually 2x4mm
     c.AdvMuFilter.FeX = 115.1 * u.cm
     c.AdvMuFilter.FeY = 80.0 * u.cm
@@ -705,9 +705,9 @@ with ConfigRegistry.register_config("basic") as c:
     c.AdvMuFilter.FeGap = 15.5 * u.cm
     c.AdvMuFilter.CoilX = 40 * u.cm
     c.AdvMuFilter.CoilY = c.AdvMuFilter.MuonSysPlaneY
-    c.AdvMuFilter.CoilZ = 5.5 * u.cm
-    c.AdvMuFilter.Field = 1.75 * u.tesla
-    c.AdvMuFilter.CurvRadius = 6.5 * u.cm
+    c.AdvMuFilter.CoilZ = 4.75 * u.cm
+    c.AdvMuFilter.Field = 1.76 * u.tesla
+    c.AdvMuFilter.CurvRadius = 9.2 * u.cm
     # Staggering of XY HCAL layers
     if stagger_hcal:
         c.AdvMuFilter.stagger_step = 7.5 * u.mm
