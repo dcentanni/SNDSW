@@ -330,6 +330,8 @@ void EmulsionDet::ConstructGeometry()
 		if (n>=(NPlates-NTungstenPlatesTB24) || !testbeam_2024_setup) { // instrumented part for both TI18 and testbeam 2024
 		  volBrick->AddNode(volPassive, n, 
 		               new TGeoTranslation(0,0,-BrickZ/2 + EmPlateWidth + PassiveThickness/2 + n*AllPlateWidth));// default(1x) plastic base thickness
+		  volBrickP->AddNode(volPassive, n,
+                               new TGeoTranslation(0,0,-BrickZ/2 + EmPlateWidth + PassiveThickness/2 + n*AllPlateWidth));// default(1x) plastic base thickness
 		  if (testbeam_2024_setup){ // testbeam 2024
 		    // interchange plastic plates of 1x or 4/3x default thickness
 		    volBrick_W2->AddNode(volPassive, n, 
