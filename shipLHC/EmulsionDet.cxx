@@ -348,7 +348,7 @@ void EmulsionDet::ConstructGeometry()
 	if (!testbeam_2024_setup){ // TI18
 	  for(Int_t n=0; n<NPlates+1; n++)
 	  {
-		volBrickP->AddNode(volEmulsionFilmP, n, new TGeoTranslation(0,0,-BrickZ/2+ EmPlateWidth/2 + n*AllPlateWidth));
+		//volBrickP->AddNode(volEmulsionFilmP, n, new TGeoTranslation(0,0,-BrickZ/2+ EmPlateWidth/2 + n*AllPlateWidth));
 	  }
 	  for(Int_t n=0; n<NPlates+1; n++)
 	  {
@@ -374,9 +374,9 @@ void EmulsionDet::ConstructGeometry()
 
 	if (!testbeam_2024_setup){
 	  for(int l = 0; l < fNWall; l++) {
-		volTarget->AddNode(volWallborder,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.)); //the survey points refer to the down-left corner
+		//volTarget->AddNode(volWallborder,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.)); //the survey points refer to the down-left corner
 		if (l==wall_sens) volTarget->AddNode(volWall,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.+WallZBorder_offset)); //the survey points refer to the down-left corner
-		else volTarget->AddNode(volWallP,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.+WallZBorder_offset));
+		//else volTarget->AddNode(volWallP,l,new TGeoTranslation(-dx_survey[l]-XDimension/2., dz_survey[l]+YDimension/2., dy_survey[l]+TotalWallZDim/2.+WallZBorder_offset));
 		d_cl_z += BrickZ + TTrackerZ;
 	  }
 	}
@@ -394,9 +394,9 @@ void EmulsionDet::ConstructGeometry()
 	
 	for(int k= 0; k< fNRow; k++)
 	  {	
-		volWallP->AddNode(volRowP,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
+		//volWallP->AddNode(volRowP,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
 		if (k==row_sens) volWall->AddNode(volRow,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
-		else volWall->AddNode(volRowP,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
+		//else volWall->AddNode(volRowP,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
 	  if (testbeam_2024_setup){ // testbeam 2024 
 	    volWall_2->AddNode(volRow_W2,k,new TGeoTranslation(0, d_cl_y + BrickY/2,0));
 	  }
@@ -409,9 +409,9 @@ void EmulsionDet::ConstructGeometry()
 	Double_t d_cl_x = -WallXDim/2;
 	for(int j= 0; j < fNCol; j++)
 	  {
-			volRowP->AddNode(volBrickP,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
+			//volRowP->AddNode(volBrickP,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
 	    if (j==col_sens) volRow->AddNode(volBrick,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
-			else volRow->AddNode(volBrickP,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
+			//else volRow->AddNode(volBrickP,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
 	    if (testbeam_2024_setup){ // testbeam 2024 
 	      volRow_W2->AddNode(volBrick_W2,j,new TGeoTranslation(d_cl_x+BrickX/2, 0, 0));
 	    }
