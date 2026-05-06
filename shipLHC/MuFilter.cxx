@@ -271,7 +271,7 @@ void MuFilter::ConstructGeometry()
 	}
 	
 		//adding to detector volume
-	top->AddNode(volVeto, 1,new TGeoTranslation(fVetoShiftX,fVetoShiftY,fVetoShiftZ)) ;
+	//top->AddNode(volVeto, 1,new TGeoTranslation(fVetoShiftX,fVetoShiftY,fVetoShiftZ)) ;
 
 	//*****************************************UPSTREAM SECTION*********************************//
 
