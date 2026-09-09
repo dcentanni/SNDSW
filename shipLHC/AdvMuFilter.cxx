@@ -332,10 +332,10 @@ void AdvMuFilter::ConstructGeometry()
     TGeoBBox *Sensplane = new TGeoBBox("Sensplane", fMuonSysPlaneX / 2., fMuonSysPlaneY / 2., fMuonSysPlaneZ);
     TGeoBBox *Sensplane_single = new TGeoBBox("Sensplane_single", fMuonSysPlaneX / 2., fMuonSysPlaneY / 2., fMuonSysPlaneZ/2.);
 
-    TGeoVolume *SensplaneVolume = new TGeoVolume("SensplaneVolume", Sensplane, silicon);
+    TGeoVolume *SensplaneVolume = new TGeoVolume("HCAL_SensplaneVolume", Sensplane, silicon);
     SensplaneVolume->SetLineColor(kAzure + 3);
     AddSensitiveVolume(SensplaneVolume);
-    TGeoVolume *SensplaneVolume_single = new TGeoVolume("SensplaneVolume_single", Sensplane_single, silicon);
+    TGeoVolume *SensplaneVolume_single = new TGeoVolume("HCAL_SensplaneVolume_single", Sensplane_single, silicon);
     SensplaneVolume_single->SetLineColor(kAzure + 3);
     AddSensitiveVolume(SensplaneVolume_single);
     volAdvMuFilter->AddNode(SensplaneVolume_single, 0, new TGeoTranslation(0, 0, fMuonSysPlaneZ/2 + fCoilZ + fCurvRadius));
